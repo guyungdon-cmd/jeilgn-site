@@ -66,7 +66,7 @@ async function call(key,sys,user){
 }
 const gist=d=>{let t=d.text.replace(/^제\d+조(의\d+)?\([^)]*\)\s*/,"").replace(/^[^:]{0,40}>[^:]{0,60}:\s*/,"").replace(/\s+/g," ").trim();return t.length>130?t.slice(0,130).replace(/\s\S*$/,"")+" …":t};
 function check(ans,S){
-  ans=ans.replace(/(\d)\s*\]\s*,?\s*\[(?=\d)/g,"$1,");   // [1], [2] → [1,2]
+  ans=ans.replace(/(\d) *\] *,? *\[(?=\d)/g,"$1,");   // [1], [2] → [1,2]
   if(!ans)return{ok:false,why:"AI가 빈 답을 보냄"};if(/^NONE\b/.test(ans))return{ok:false,why:"자료에 없다고 AI가 판단"};
   const [body,notes=""]=ans.split(/\n\s*={3,}\s*\n?/),flat=L=>L.map(d=>d.title+" "+d.text).join(" ").replace(/[\s,]/g,""),full=flat(S),cut=[];
   const U={명:"[명인곳]",인:"[명인곳]",곳:"[명인곳]",개월:"개?월",퍼센트:"(?:%|퍼센트)","%":"(?:%|퍼센트)"};   // 숫자는 단위까지 같아야 하고, 문장이 인용한 자료 안에 있어야 한다
@@ -74,7 +74,9 @@ function check(ans,S){
     for(const m of s.matchAll(/(\d[\d,.]*)\s*(일|개월|년|퍼센트|%|억|만|원|곳|인|명)/g)){const v=m[1].replace(/[,.]$/,"").replace(/,/g,"");if(!new RegExp("(?<![\\d.])"+v.replace(".","\\.")+(U[m[2]]||m[2])).test(src))return m[0]}
     for(const m of s.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g))if(m[1].split(",").some(i=>+i<1||+i>S.length))return"없는 근거 "+m[0];return""};
   const sum={};for(const m of notes.matchAll(/^\s*\[(\d+)\]\s*(.+)$/gm)){const d=S[m[1]-1],x=m[2].replace(/\s*\[[\d,\s]+\]/g,"").trim();if(d&&x&&!bad(x,flat([d])))sum[m[1]]=x}
-  const text=body.split(/\n+/).map(l=>l.split(/(?<=[.?!](?:\s*\[[\d,\s]+\])?)\s+(?!\[)/).filter(s=>{const x=bad(s);if(x)cut.push(x);return!x}).join(" ")).filter(l=>l.trim()).join("\n");
+  const text0=body.split(/\n+/).map(l=>l.split(/(?<=[.?!](?:\s*\[[\d,\s]+\])?)\s+(?!\[)/).filter(s=>{const x=bad(s);if(x)cut.push(x);return!x}).join(" ")).filter(l=>l.trim()).join("\n");
+  // 겹쳐 단 근거 가운데 요약이 없는 것은 뺀다(그것뿐이면 남기고 원문 앞부분을 보여 준다)
+  const text=text0.replace(/\[([\d,\s]+)\]/g,(m,g)=>{const L=g.split(",").map(Number),K=L.filter(i=>sum[i]);return K.length?`[${K.join(",")}]`:m});
   const used=[...new Set([...text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap(m=>m[1].split(",").map(Number)))];
   return used.length?{ok:true,used,text,cut,sum}:{ok:false,why:cut.length?"자료에 없는 내용: "+cut.join(", "):"근거 번호 없음"};
 }
