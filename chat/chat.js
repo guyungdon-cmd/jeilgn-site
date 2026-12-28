@@ -142,7 +142,7 @@ let DATA;const load=()=>DATA=DATA||fetch(BASE+"data.json?v=6063509a").then(r=>{i
 async function simple(ix,key,q){q=mask(q.trim()).slice(0,300);const b=blocked(q);if(b)return{type:"consult",text:b};const h=talk(q);if(h)return{type:"talk",text:h};
   const L=search(ix,q,{k:3,kind:"안내"}).filter((x,i,a)=>x.s>14.5&&x.s>a[0].s*.45).map(x=>x.d);
   return L.length?{type:"consult",text:"이런 내용을 찾으셨나요?",ask:L}:{type:"consult",text:"조금 더 자세히 적어 주시거나, 상담을 신청하시면 감정평가사가 직접 확인해 드리겠습니다."}}
-const $=x=>root.getElementById(x),log=$("log"),FORM="https://form.naver.com/response/BngDoMYY5Ho";let prev=null,key=["server"],IX=null,busy=false;
+const $=x=>root.getElementById(x),log=$("log"),FORM="/consult.html";let prev=null,key=["server"],IX=null,busy=false;
 const ICON={"상속·증여":"M4 11l8-7 8 7M6 10v10h12V10M12 17s-3-1.700-3-3.700a1.600 1.600 0 013-.8 1.600 1.600 0 013 .8c0 2-3 3.700-3 3.700z","토지보상":"M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13","재개발·재건축":"M4 21V9l6-3v15M10 21V3l10 4v14M2 21h20M14 10h2M14 14h2M14 18h2","담보·경매":"M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18","이혼·유류분":"M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z","의뢰 전에":"M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const end=el("div","end");
