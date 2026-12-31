@@ -137,7 +137,7 @@ async function answer(ix,key,q,fetchFn,step=()=>{},prev=null){
   return{type:"ai",text:c.text.replace(/\[([\d,\s]+)\]/g,(_,m)=>`[${m.split(",").map(x=>no.get(+x)).join(",")}]`),cut:c.cut,more,src:c.used.map(i=>({n:no.get(i),...S[i-1],sum:c.sum[i]||"",raw:gist(S[i-1])}))};
 }
 
-let DATA;const load=()=>DATA=DATA||fetch(BASE+"data.json?v=72d28975").then(r=>{if(!r.ok)throw new Error("자료를 불러오지 못함");return r.json()}).catch(e=>{DATA=null;throw e});
+let DATA;const load=()=>DATA=DATA||fetch(BASE+"data.json?v=7fa80df7").then(r=>{if(!r.ok)throw new Error("자료를 불러오지 못함");return r.json()}).catch(e=>{DATA=null;throw e});
 // AI 주소가 없을 때: 정리된 질문 가운데 가까운 것을 골라 준다
 async function simple(ix,key,q){q=mask(q.trim()).slice(0,300);const b=blocked(q);if(b)return{type:"consult",text:b};const h=talk(q);if(h)return{type:"talk",text:h};
   const L=search(ix,q,{k:3,kind:"안내"}).filter((x,i,a)=>x.s>14.5&&x.s>a[0].s*.45).map(x=>x.d);
